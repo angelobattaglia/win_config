@@ -50,14 +50,13 @@ Set-ExecutionPolicy Unrestricted
 
 ### 💻 Development Tools
 - **Strawberry Perl**, **MinGW**, **cmake**, **tcc**
-- **git**, **MiKTeX**, **Python**, **Anaconda**
-- **Julia**, **golang**, **R**, **Node.js**
-- **Docker**, **JDK Corretto**
+- **git**, [TeX Live on Windows](https://www.tug.org/texlive/windows.html), **Python**, **Anaconda**
+- **R**
+- **JDK Corretto**
 - [**Build Tools for Visual Studio**](https://www.jaacostan.com/2019/12/rust-error-linker-linkexe-not-found.html#:~:text=While%20compiling%20Rust%20program%20in,Tools%20for%20Visual%20Studio%202019)
 
 ### 📦 Package Managers
-- **npm**, [**pip**](https://bootstrap.pypa.io/get-pip.py)
-- **nuget**, **winget**, **Scoop**, **Chocolatey**
+- [**pip**](https://bootstrap.pypa.io/get-pip.py)
 
 ### 🌟 Other Tools
 - **MkDocs**, **Hugo**, **WinRar**
