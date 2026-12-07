@@ -2,7 +2,7 @@
 
 An opinionated way to configure a Windows system with zero compromises.
 
-- C:\Datas: storing Datas (optional)
+- C:\Data: storing Data (optional)
 - C:\Git: storing Git reposistories
 - C:\Software: directories of installed programs
 
