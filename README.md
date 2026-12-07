@@ -56,9 +56,13 @@ Set-ExecutionPolicy Unrestricted
 ### 📦 Package Managers
 - [**pip**](https://bootstrap.pypa.io/get-pip.py)
 
-### 🌟 Other Tools
-- **MkDocs**, **Hugo**, **WinRar**
-- **Google Earth Pro**, **Stellarium**, **QCAD**
+### CAD tools
+- Blender
+- Inventor
+- AutoCAD Electrical
+
+### Other
+- **MkDocs**
 - **[HWinfo (information on the system hardware and software)](https://www.hwinfo.com/download/)**
 - **[Geek uninstaller (third-party uninstaller for Windows 11 that goes beyond the default Windows uninstaller by removing leftover files, registry entries, and bloat from software installations)](https://geekuninstaller.com/)**
 - **[NetDisabler](https://www.NetDisabler.com)**
@@ -74,6 +78,7 @@ Set-ExecutionPolicy Unrestricted
 ### Android apps
 - shizuku, canta, f-droid
 - [adb](https://developer.android.com/tools/releases/platform-tools)
+- [Minimalist Phone](https://www.minimalistphone.com/)
 
 ## Other interesting scripts
 
