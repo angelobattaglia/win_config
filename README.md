@@ -1,234 +1,86 @@
 # win_config
 
-An opinionated way to configure a Windows system with zero compromises.
+My Windows 11 setup, as code. One script takes a fresh install to a working
+machine (folder layout, apps, tweaks, Terminal settings), and it is safe to
+re-run at any time: it only does what is still missing.
 
-- C:\Data: storing Data (optional)
-- C:\Git: storing Git reposistories
-- C:\Software: directories of installed programs
+## Quick start
 
-## Debloat Windows
-
-- [Windows10Debloater](https://github.com/Sycnex/Windows10Debloater)
-
-As admin,
+On a fresh machine, in PowerShell, install Git first (into `C:\Software`, where
+the Terminal profile expects it):
 
 ```powershell
-# Check if it's restricted
-Get-ExecutionPolicy 
-# Execution policy
-# Set-ExecutionPolicy AllSigned
-Set-ExecutionPolicy Unrestricted
+winget install --id Git.Git --exact --source winget --location C:\Software\Git
 ```
 
-## Software to Install
-
-![Software Installed](./assets/SoftwareInstalled.png)
-![Bar](./assets/Bar.jpg)
-
-### 🌐 Utilities
-- **Windows Terminal**
-- **Brave Browser**
-- [**Everything: Locate files and folders by name instantly**](https://www.voidtools.com/)
-
-### 📝 Editors
-- **Neovim**
-- **VSCode**
-
-### 🎥 Multimedia
-- **mpv**, **SumatraPDF** 
-- [**ImageMagick**](https://imagemagick.org/index.php)
-- **ffmpeg**, **pandoc**, **yt-dlp**
-- [**PDFtk**](https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/)
-- **Xournalpp**, **OBS**, **Draw.io**, **Inkscape**, **GIMP**
-- **CDBurnerXP**, **rufus**
-- **qBittorrent**, **Emule**
-- **7-Zip**, **Mp3tag**
-- [**Ardour**](https://ardour.org/)
-- [**GUITAR PRO**](https://www.guitar-pro.com/)
-
-### 💻 Development Tools
-- **Strawberry Perl**, **MinGW**, **cmake**, **tcc**
-- **git**, [TeX Live on Windows](https://www.tug.org/texlive/windows.html), **Python**, **Anaconda**
-- **R**
-- **JDK Corretto**
-- [**Build Tools for Visual Studio**](https://www.jaacostan.com/2019/12/rust-error-linker-linkexe-not-found.html#:~:text=While%20compiling%20Rust%20program%20in,Tools%20for%20Visual%20Studio%202019)
-
-### 📦 Package Managers
-- [**pip**](https://bootstrap.pypa.io/get-pip.py)
-
-### CAD tools
-- Blender
-- Inventor
-- AutoCAD Electrical
-
-### Other
-- **MkDocs**
-- **[HWinfo (information on the system hardware and software)](https://www.hwinfo.com/download/)**
-- **[Geek uninstaller (third-party uninstaller for Windows 11 that goes beyond the default Windows uninstaller by removing leftover files, registry entries, and bloat from software installations)](https://geekuninstaller.com/)**
-
-
-### 🔗 Useful Links
-- [**Override Windows Store Python issue**](https://superuser.com/questions/1770299/override-windows-store-open-action-when-launching-python-in-powershell)
-- [**Remove Quick Access bloat in Windows 11**](https://www.minitool.com/news/windows-11-quick-access.html)
-
-### 🌐 Browser Extensions
-- I don't care about cookies, Unhook, Shazam
-- Instagram story hider, Insta feed eradicator
-
-### Android apps
-- shizuku, canta, f-droid
-- [adb](https://developer.android.com/tools/releases/platform-tools)
-- [Minimalist Phone](https://www.minimalistphone.com/)
-
-## Other interesting scripts
-
-- [NotCPUCores](https://github.com/rcmaehl/NotCPUCores)
-- [Sophia-Script-for-Windows](https://github.com/farag2/Sophia-Script-for-Windows)
-- [Activation Scripts](https://github.com/massgravel/Microsoft-Activation-Scripts)
-- [Windows10Debloater](https://github.com/Sycnex/Windows10Debloater)
-- [Win11Debloat](https://github.com/Raphire/Win11Debloat)
-- [tiny11](https://github.com/ntdevlabs/tiny11builder)
-
-## Examples
-
-This allows me to perform certain tasks from the command line.
-
-- Download as mp3
+Open a new terminal so `git` is on `PATH`, then:
 
 ```powershell
-yt-dlp --extract-audio --audio-format mp3 https://www.youtube.com/watch?v=VideoHash
+git clone https://github.com/angelobattaglia/win_config C:\Git\win_config
+cd C:\Git\win_config
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned   # let local scripts run
+.\setup.ps1 -WhatIf                                   # preview every change
+.\setup.ps1
 ```
 
-- Convert from mkv to mp4 (valid for other formats as well)
+Running from an elevated terminal means fewer UAC prompts during installs, but
+nothing requires it. No Git yet? Download the repo as a ZIP, extract it, and
+run `Get-ChildItem -Recurse | Unblock-File` in the folder before `setup.ps1`.
+
+## What `setup.ps1` does
+
+| Step       | What it does                                                   | Edit this                     |
+| ---------- | -------------------------------------------------------------- | ----------------------------- |
+| `folders`  | Creates `C:\Data`, `C:\Git` and `C:\Software`                  | `scripts\folders.ps1`         |
+| `packages` | Installs about 40 apps with winget, skipping installed ones    | `config\packages.psd1`        |
+| `tweaks`   | Sets per-user registry values (Sticky Keys, Explorer)          | `config\tweaks.psd1`          |
+| `terminal` | Copies the Terminal settings in, backing up the old file first | `config\terminal\settings.json` |
+
+Each step is also a script you can run on its own:
 
 ```powershell
-ffmpeg -i filename.mkv filename.mp4
+.\setup.ps1 -Step packages -Group core,dev   # some steps, some app groups
+.\scripts\packages.ps1 -List                 # which apps are installed
+.\scripts\tweaks.ps1 -List                   # which tweaks are applied
+.\scripts\terminal.ps1 -Pull                 # copy Terminal settings back into the repo
 ```
 
-## BitLocker
+App groups: `core`, `media`, `creative`, `dev`, `system`. Every script accepts
+`-WhatIf`.
 
-### Windows Editions with BitLocker.
-BitLocker is available only on the following editions of Windows:
+## Keeping up to date
 
-1. Windows Pro
-2. Windows Enterprise
-3. Windows Education
-
-Windows Home editions do not include BitLocker.
-
-### Removing BitLocker
-
-On cmd.exe, as administrator
-
-Verify that all drives are decrypted. Use the status command to verify all drives are fully decrypted:
-
-```batch
-manage-bde -status
+```powershell
+winget upgrade --all --source winget   # update every app
+.\scripts\terminal.ps1 -Pull           # after changing Terminal settings in its UI; then commit
 ```
 
-Each drive should show:
+To add an app, add a line to `config\packages.psd1` (find its id with
+`winget search <name>`) and run `.\scripts\packages.ps1`.
 
-```
-Conversion Status: Fully Decrypted
-Percentage Encrypted: 0.0%
-```
+## Layout
 
-If not, then uncrypt them all. 
-Clear Auto-Unlock Keys (If Needed). After the OS volume (C:) is fully decrypted, you can clear any remaining auto-unlock
-keys associated with the data volumes (D: and E:):
-```batch
-manage-bde -autounlock -clearallkeys C:
-```
-
-Since C: is already decrypted after this (always check, repeatedly, with `manage-bde -status`), you no longer need to clear auto-unlock keys. 
-Instead, proceed with decrypting the data drives (D: and E:).
-
-Run these commands individually:
-
-```batch
-manage-bde -off D:
-manage-bde -off E:
+```text
+setup.ps1                 runs every step
+config/
+  packages.psd1           apps to install, by group
+  tweaks.psd1             registry values to set
+  terminal/settings.json  Windows Terminal settings
+scripts/                  one script per step, plus shared helpers
+docs/
+  software.md             manual installs, post-install notes, extensions, Android
+  windows.md              how-tos: local account, BitLocker, Windows.old, hibernation
+  cli-recipes.md          ffmpeg, yt-dlp, ImageMagick, pandoc, PDFtk one-liners
 ```
 
-this would de-activate bitlocker, for the `C:` and `D:` drives, for example
+## Folder conventions
 
----
+| Folder        | Holds                                          |
+| ------------- | ---------------------------------------------- |
+| `C:\Data`     | Personal data (optional)                       |
+| `C:\Git`      | Git repositories                               |
+| `C:\Software` | Programs installed outside `Program Files`     |
 
-## Deleting the `C:\Windows.old` repository
+## Taskbar
 
-if on `C:\` the directories can't be deleted
-```batch
-takeown /f C:\Windows.old /r /d y
-icacls C:\Windows.old /t /grant everyone:F
-rmdir /S /Q Windows.old
-```
-
-## Some notes on Hibernation
-
-Disable Hibernate:
-1. Open Command Prompt as Administrator:
-2. Search for "Command Prompt" in the Start menu, right-click it, and select Run as administrator.
-3. Type the following command and press Enter:
-
-    ```batch
-    powercfg -h off
-    ```
-4. Run the Command to Enable Hibernation:
-    ```batch
-    powercfg -h on
-    ```
-
-Verify Hibernation is Enabled:
-1. Pressing Win + I to open Settings.
-2. Navigating to System > Power & battery > Advanced settings.
-3. Checking if Hibernate is listed under power options (if not, proceed to the next section to add it to the power menu).
-
-## Disable Sticky Keys
-
-On Command Prompt (as admin):
-
-1. Disable Sticky Keys: Run the following command in the command prompt:
-
-```cmd
-reg add "HKEY_CURRENT_USER\Control Panel\Accessibility\StickyKeys" /v "Flags" /t REG_DWORD /d 0 /f
-```
-This will disable Sticky Keys.
-
-2. Disable the Shortcut: 
-If you want to disable the shortcut (pressing Shift five times to enable Sticky Keys), use this command:
-
-```cmd
-reg add "HKEY_CURRENT_USER\Control Panel\Accessibility\HotKeys" /v "StickyKeys" /t REG_DWORD /d 0 /f
-```
-You can restart your computer for the changes to take effect
-
-## DDU: Display Driver Uninstaller
-
-Clean graphics driver installation and uninstallation, from wagnardsoft.com
-
-## Adding Git-Bash to the Windows Terminal
-
-1. Install Git
-2. Add Git to PATH
-3. Add
-```json
-{
-    "commandline": "C:\\Software\\Git\\bin\\bash.exe -li",
-    "guid": "{2ece5bfe-50ed-5f3a-ab87-5cd4baafed2b}",
-    "hidden": false,
-    "name": "Git Bash",
-    "startingDirectory": "%USERPROFILE%"
-}
-```
-to the Windows Terminal configuration file, in the `"profiles": {"list": []}` section.
-
-4. Set the profile as default
-
-## Install Make for Windows
-
-Install Make for Windows
-- [Make for Windows](https://gnuwin32.sourceforge.net/packages/make.htm)
-
-## Make a local account
-
-Make a local account instead of using your MS one
+![Pinned taskbar apps](./assets/taskbar.jpg)

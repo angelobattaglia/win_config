@@ -1,0 +1,41 @@
+name: lint
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check config files
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $packages = @((Import-PowerShellDataFile config/packages.psd1).Packages)
+          foreach ($p in $packages) {
+            if (-not $p.Id -or -not $p.Group) { throw "Package entry without Id or Group: $($p | Out-String)" }
+          }
+          $dupes = @($packages.Id | Group-Object | Where-Object Count -gt 1 | ForEach-Object Name)
+          if ($dupes) { throw "Duplicate package ids: $($dupes -join ', ')" }
+          foreach ($t in (Import-PowerShellDataFile config/tweaks.psd1).Tweaks) {
+            foreach ($k in 'Description', 'Path', 'Name', 'Type', 'Value') {
+              if (-not $t.ContainsKey($k)) { throw "Tweak '$($t.Description)' has no $k" }
+            }
+          }
+          $null = Get-Content -Raw config/terminal/settings.json | ConvertFrom-Json
+          "$($packages.Count) packages, config OK"
+
+      - name: Dry run
+        shell: powershell
+        run: .\setup.ps1 -Step folders, tweaks, terminal -WhatIf
+
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Warning, Error
+          $results | Format-Table -AutoSize -Wrap
+          if ($results | Where-Object Severity -eq 'Error') { exit 1 }
