@@ -32,9 +32,7 @@ Set-ExecutionPolicy Unrestricted
 
 ### 📝 Editors
 - **Neovim**
-- **R-Studio**
 - **VSCode**
-- **Eclipse**
 
 ### 🎥 Multimedia
 - **mpv**, **SumatraPDF** 
